@@ -1,0 +1,257 @@
+---
+import type { GameEntry } from '../data/games';
+
+interface Props {
+  game: GameEntry;
+}
+
+const { game } = Astro.props;
+---
+
+<section class="player-shell" id="game-stage" data-slug={game.slug}>
+  <div class="player-frame-wrap" id="player-frame-wrap">
+    <iframe
+      id="game-iframe"
+      src={game.embedUrl}
+      title={`${game.title} — Play Online`}
+      loading="eager"
+      allow="autoplay; fullscreen; gamepad; clipboard-write"
+      allowfullscreen
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+  </div>
+
+  <div class="player-toolbar">
+    <div class="player-meta">
+      <div class="player-title-row">
+        <span class="pill pill-accent">{game.badge}</span>
+        <span class="pill">{game.players}</span>
+        <span class="pill">★ {game.rating} · {game.plays} plays</span>
+      </div>
+    </div>
+
+    <div class="player-actions">
+      <button type="button" class="tool-btn" id="btn-like" aria-pressed="false" title="Favorite this game">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+        <span id="like-label">Favorite</span>
+      </button>
+
+      <button type="button" class="tool-btn" id="btn-reload" title="Reload game">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Reload</span>
+      </button>
+
+      <button type="button" class="tool-btn" id="btn-theater" aria-pressed="false" title="Toggle Theater Mode">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="M7 15h10" />
+        </svg>
+        <span id="theater-label">Theater</span>
+      </button>
+
+      <button type="button" class="tool-btn tool-btn-primary" id="btn-fullscreen" title="Fullscreen">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+        <span>Fullscreen</span>
+      </button>
+
+      <button type="button" class="tool-btn" id="btn-share" title="Copy game link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+        </svg>
+        <span id="share-label">Share</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .player-shell {
+    position: relative;
+    background: #0d111a;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .player-shell.is-theater {
+    position: relative;
+    z-index: 50;
+    border-color: var(--accent);
+  }
+
+  .player-frame-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #05070b;
+  }
+
+  .player-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .player-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: #101624;
+    border-top: 1px solid var(--border);
+  }
+
+  .player-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .player-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  }
+
+  .tool-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .tool-btn[aria-pressed='true'] {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: var(--accent);
+    color: var(--accent-bright);
+  }
+
+  .tool-btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-hot));
+    color: #090c12;
+    border-color: transparent;
+  }
+
+  .tool-btn-primary:hover {
+    background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    border-color: transparent;
+  }
+
+  @media (max-width: 640px) {
+    .player-frame-wrap {
+      aspect-ratio: 4 / 3;
+    }
+
+    .tool-btn {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+  }
+</style>
+
+<script>
+  const stage = document.getElementById('game-stage');
+  const frameWrap = document.getElementById('player-frame-wrap');
+  const iframe = document.getElementById('game-iframe') as HTMLIFrameElement | null;
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const btnTheater = document.getElementById('btn-theater');
+  const theaterLabel = document.getElementById('theater-label');
+  const btnReload = document.getElementById('btn-reload');
+  const btnShare = document.getElementById('btn-share');
+  const shareLabel = document.getElementById('share-label');
+  const btnLike = document.getElementById('btn-like');
+  const likeLabel = document.getElementById('like-label');
+
+  const slug = stage?.getAttribute('data-slug') || 'house-of-hazards';
+  const favKey = `hoh_fav_${slug}`;
+
+  const syncFav = () => {
+    const isFav = localStorage.getItem(favKey) === '1';
+    if (btnLike && likeLabel) {
+      btnLike.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+      likeLabel.textContent = isFav ? 'Favorited' : 'Favorite';
+    }
+  };
+  syncFav();
+
+  btnLike?.addEventListener('click', () => {
+    const next = localStorage.getItem(favKey) !== '1';
+    localStorage.setItem(favKey, next ? '1' : '0');
+    syncFav();
+  });
+
+  btnReload?.addEventListener('click', () => {
+    if (iframe) {
+      const currentSrc = iframe.src;
+      iframe.src = currentSrc;
+    }
+  });
+
+  btnTheater?.addEventListener('click', () => {
+    if (!stage || !btnTheater || !theaterLabel) return;
+    const active = stage.classList.toggle('is-theater');
+    document.body.classList.toggle('theater-active', active);
+    btnTheater.setAttribute('aria-pressed', active ? 'true' : 'false');
+    theaterLabel.textContent = active ? 'Exit Theater' : 'Theater';
+  });
+
+  btnFullscreen?.addEventListener('click', async () => {
+    const target = frameWrap || iframe;
+    if (!target) return;
+    try {
+      if (!document.fullscreenElement) {
+        await target.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore fullscreen denial on restricted embeds
+    }
+  });
+
+  btnShare?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      if (shareLabel) {
+        shareLabel.textContent = 'Copied!';
+        setTimeout(() => {
+          shareLabel.textContent = 'Share';
+        }, 1800);
+      }
+    } catch {
+      // Clipboard unavailable
+    }
+  });
+</script>

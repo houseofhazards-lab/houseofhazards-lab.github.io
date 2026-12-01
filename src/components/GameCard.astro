@@ -1,0 +1,31 @@
+---
+import type { GameEntry } from '../data/games';
+import GameCover from './GameCover.astro';
+
+interface Props {
+  game: GameEntry;
+}
+
+const { game } = Astro.props;
+---
+
+<a href={`/games/${game.slug}`} class="game-card">
+  <div class="game-card-thumb">
+    <GameCover game={game} />
+    <div class="game-card-play" aria-hidden="true">
+      <div class="play-circle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="7 4 20 12 7 20 7 4" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="game-card-body">
+    <div class="game-card-meta">
+      <span style={`color: ${game.accent};`}>{game.badge}</span>
+      <span>{game.players}</span>
+    </div>
+    <h3 class="game-card-title">{game.title}</h3>
+    <p class="game-card-tagline">{game.tagline}</p>
+  </div>
+</a>

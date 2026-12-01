@@ -1,0 +1,41 @@
+---
+import type { GameEntry } from '../data/games';
+
+interface Props {
+  game: GameEntry;
+}
+
+const { game } = Astro.props;
+---
+
+<div class="cover-wrap">
+  <img
+    src={game.coverImage}
+    alt={`${game.title} game cover`}
+    loading="lazy"
+    decoding="async"
+    referrerpolicy="no-referrer"
+  />
+</div>
+
+<style>
+  .cover-wrap {
+    width: 100%;
+    height: 100%;
+    background: #111827;
+    overflow: hidden;
+  }
+
+  .cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+
+  :global(.game-card:hover) .cover-wrap img,
+  :global(.rail-item:hover) .cover-wrap img {
+    transform: scale(1.05);
+  }
+</style>

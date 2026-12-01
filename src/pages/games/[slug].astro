@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GamePlayer from '../../components/GamePlayer.astro';
+import GameCard from '../../components/GameCard.astro';
+import { ALL_GAMES, SIMILAR_GAMES, MAIN_GAME } from '../../data/games';
+
+export function getStaticPaths() {
+  return SIMILAR_GAMES.map((game) => ({
+    params: { slug: game.slug },
+    props: { game },
+  }));
+}
+
+const { game } = Astro.props;
+
+const otherSimilar = ALL_GAMES.filter((item) => item.slug !== game.slug).slice(0, 4);
+
+const schemaJson = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: game.title,
+  description: game.description,
+  genre: ['Party Game', 'Physics Game', 'Local Multiplayer'],
+  playMode: ['SinglePlayer', 'MultiPlayer'],
+  applicationCategory: 'Game',
+  operatingSystem: 'Web Browser',
+  url: `https://houseofhazards-lab.github.io/games/${game.slug}`,
+};
+---
+
+<BaseLayout
+  title={`${game.title} — Play Free Online | House of Hazards Lab`}
+  description={`Play ${game.title} online for free! ${game.tagline}`}
+  canonicalPath={`/games/${game.slug}`}
+  schemaJson={schemaJson}
+>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">House of Hazards</a>
+      <span>/</span>
+      <a href="/#similar-games">Similar Games</a>
+      <span>/</span>
+      <span aria-current="page">{game.title}</span>
+    </nav>
+
+    <section class="hero-header">
+      <h1 class="detail-title">Play {game.title}</h1>
+      <p class="detail-subtitle">{game.tagline}</p>
+    </section>
+
+    <GamePlayer game={game} />
+
+    <section class="detail-grid">
+      <article class="panel">
+        <h2 class="section-title" style="margin-bottom: 12px;">About {game.title}</h2>
+        <p style="color: var(--text-muted); margin-top: 0;">{game.description}</p>
+
+        <h3 style="margin: 20px 0 10px; font-size: 1.05rem;">Quick Tips</h3>
+        <ul class="tips-list">
+          {game.tips.map((tip) => (
+            <li>{tip}</li>
+          ))}
+        </ul>
+      </article>
+
+      <aside class="panel">
+        <h2 class="section-title" style="margin-bottom: 12px;">Controls</h2>
+        <div class="controls-list">
+          {game.controls.map((row) => (
+            <div class="control-row">
+              <div class="control-head">
+                <strong>{row.player}</strong>
+                <span class="kbd">{row.keys}</span>
+              </div>
+              <p>{row.action}</p>
+            </div>
+          ))}
+        </div>
+
+        <a href="/" class="back-flagship">
+          &larr; Back to {MAIN_GAME.title}
+        </a>
+      </aside>
+    </section>
+
+    <section class="more-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">More Chaotic Party Games</h2>
+          <p class="section-desc">Keep the couch-multiplayer streak going with these similar titles.</p>
+        </div>
+      </div>
+      <div class="games-grid">
+        {otherSimilar.map((item) => (
+          <GameCard game={item} />
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 0 10px;
+    font-size: 0.86rem;
+    color: var(--text-dim);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent-bright);
+  }
+
+  .hero-header {
+    margin-bottom: 18px;
+  }
+
+  .detail-title {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  .detail-subtitle {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+
+  .detail-grid {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .tips-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    color: var(--text-muted);
+  }
+
+  .controls-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .control-row {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+  }
+
+  .control-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .control-row p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .back-flagship {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    color: var(--accent-bright);
+    font-weight: 700;
+    font-size: 0.92rem;
+    transition: background 0.18s ease;
+  }
+
+  .back-flagship:hover {
+    background: rgba(245, 158, 11, 0.24);
+  }
+
+  .more-section {
+    margin-top: 44px;
+  }
+
+  @media (max-width: 860px) {
+    .detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
